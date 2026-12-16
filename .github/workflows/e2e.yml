@@ -51,6 +51,11 @@ jobs:
       - name: Regenerate artifacts (includes agent Dockerfiles)
         run: dotnet run --project src/AgentContainers.Generator --configuration Release -- generate
 
+      - name: Pull base image from registry mirror
+        run: |
+          docker pull mirror.gcr.io/library/node:26-bookworm-slim
+          docker tag mirror.gcr.io/library/node:26-bookworm-slim node:26-bookworm-slim
+
       - name: Run E2E (quick scope)
         run: |
           chmod +x scripts/run-e2e.sh
@@ -75,6 +80,13 @@ jobs:
 
       - name: Regenerate artifacts (includes agent Dockerfiles)
         run: dotnet run --project src/AgentContainers.Generator --configuration Release -- generate
+
+      - name: Pull base images from registry mirror
+        run: |
+          for image in node:26-bookworm-slim python:3.15-slim-bookworm rust:1-slim-bookworm; do
+            docker pull "mirror.gcr.io/library/$image"
+            docker tag "mirror.gcr.io/library/$image" "$image"
+          done
 
       - name: Run E2E
         run: |

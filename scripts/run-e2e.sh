@@ -88,10 +88,12 @@ build_image() {
     fi
 
     log_info "Building $tag from $context..."
-    if timeout "$BUILD_TIMEOUT" docker build $build_args -t "$tag" "$full_context" > /dev/null 2>&1; then
+    local output
+    if output=$(timeout "$BUILD_TIMEOUT" docker build $build_args -t "$tag" "$full_context" 2>&1); then
         E2E_TAGS+=("$tag")
         return 0
     else
+        printf '%s\n' "$output" >&2
         return 1
     fi
 }
